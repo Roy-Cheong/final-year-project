@@ -1,0 +1,17 @@
+# Copy to config/settings.yaml (git-ignored) and adjust paths.
+
+dataset:
+  adapter: synthetic_3gpp          # which DataAdapter to use
+  path: data/baseline              # raw dataset folder
+  pm_parquet: data/pm_parquet      # converted PM data
+
+  # CM classes that represent a cell in this dataset.
+  # TODO: confirm against cm["mo_class"].unique() once the data is loaded.
+  cell_classes: [NRCellDU, EUtranCellFDD]
+  relation_classes: [NRCellRelation, EUtranRelation]
+
+sampling:
+  confidence_levels: [90, 95, 99]
+  margins: [0.01, 0.03, 0.05]
+  z_mode: table                    # "table" (1.645 / 1.96 / 2.58) or "exact"
+  seed: 42
