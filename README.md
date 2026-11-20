@@ -46,13 +46,13 @@ flowchart LR
 | Module | File | Responsibility | Status |
 | --- | --- | --- | --- |
 | Data adapter interface | `src/kpisampling/adapters/base.py` | Contract every data source implements | Done |
-| Synthetic 3GPP adapter | `src/kpisampling/adapters/synthetic_3gpp.py` | Loads the synthetic 4G + 5G dataset into the common model | In progress |
+| Synthetic 3GPP adapter | `src/kpisampling/adapters/synthetic_3gpp.py` | Loads the synthetic 4G + 5G dataset into the common model | First version |
 | Common data model | `src/kpisampling/model.py` | Table definitions and validation | Done |
-| Categoriser | `src/kpisampling/categorise.py` | Assigns nodes/cells to categories from CM data | Planned |
-| Population builder | `src/kpisampling/populations.py` | Turns categories into sampling populations | Planned |
-| Sampler | `src/kpisampling/sampling.py` | Sample-size calculation (Cochran + finite population correction), random sampling | Partly done |
+| Categoriser | `src/kpisampling/categorise.py` | Assigns cells to categories from CM data (technology, handover relations) | First version |
+| Population builder | `src/kpisampling/populations.py` | Turns categories into sampling populations | First version |
+| Sampler | `src/kpisampling/sampling.py` | Sample-size calculation (Cochran + finite population correction), random and stratified sampling | Done |
 | KPI engine + registry | `src/kpisampling/kpi.py`, `config/kpis.yaml` | 3GPP KPI formulae stored as configuration | In progress |
-| Evaluator | `src/kpisampling/evaluate.py` | Compares sampled vs full-network KPIs | Planned |
+| Evaluator | `src/kpisampling/evaluate.py` | Repeated sampling: error and share within margin vs full network | First version |
 
 **Design decisions**
 
@@ -71,10 +71,18 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -e ".[dev]"
 
-cp config/settings.example.yaml config/settings.yaml
-python scripts/convert_pm_to_parquet.py     # once, after placing the dataset
 pytest
 ```
+
+## Running the demo
+
+```bash
+python scripts/inspect_dataset.py      # structure of the dataset (quick)
+python scripts/extract_counters.py     # RRC counters -> data/pm_rrc.parquet (once, ~2 min)
+python scripts/demo.py                 # dataset -> categories -> sample sizes -> sampled vs full KPI
+```
+
+`python scripts/extract_counters.py --list` shows the counter names if a counter is not found.
 
 ## Project structure
 
