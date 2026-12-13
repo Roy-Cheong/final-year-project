@@ -89,6 +89,8 @@ python scripts/demo.py                 # dataset -> categories -> sample sizes -
 ```
 config/                 settings template and KPI registry
 data/                   dataset location (git-ignored)
+docs/                   process, specs, decision records, experiment write-ups
+experiments/            experiment scripts (results go to outputs/, git-ignored)
 notebooks/              exploration and experiments
 scripts/                one-off data preparation
 src/kpisampling/        the pipeline package
