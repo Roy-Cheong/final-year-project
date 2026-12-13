@@ -64,3 +64,20 @@ def repeated_sampling(
         "ci_coverage_pct": float(100 * covered.mean()) if n >= 2 else float("nan"),
         "mean_ci_half_width": float(np.nanmean(half_widths)) if n >= 2 else float("nan"),
     }
+
+
+def wilson_interval(successes: int, trials: int, confidence: float = 95) -> tuple[float, float]:
+    """Wilson score interval for a proportion, in percent.
+
+    Used to judge a within-margin rate from repeated sampling: e.g. 1,960 of
+    2,000 samples within margin is 98.0%, with an interval of about 97.3-98.5%.
+    """
+    from statistics import NormalDist
+
+    if trials <= 0:
+        raise ValueError("trials must be positive")
+    z = NormalDist().inv_cdf(1 - (1 - confidence / 100) / 2)
+    p = successes / trials
+    centre = (p + z * z / (2 * trials)) / (1 + z * z / trials)
+    half = z * np.sqrt(p * (1 - p) / trials + z * z / (4 * trials * trials)) / (1 + z * z / trials)
+    return 100 * max(0.0, centre - half), 100 * min(1.0, centre + half)
