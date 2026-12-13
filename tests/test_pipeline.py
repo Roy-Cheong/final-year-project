@@ -70,3 +70,22 @@ def test_relation_targets_for_lte_and_nr(tmp_path):
     rel = Synthetic3gppAdapter(tmp_path, tmp_path).load_relations().set_index("source_key")
     assert rel.loc["eNB1/1", "target_key"] == "eNB2/3"
     assert rel.loc["gNB1/1", "target_key"] == "gNB2/2"
+
+
+def test_attributes_never_include_outcome_labels(tmp_path):
+    """Descriptive attributes are allowed as categories; health and fault labels are not (ADR 0005)."""
+    from kpisampling.adapters.synthetic_3gpp import Synthetic3gppAdapter
+
+    labels = pd.DataFrame([{
+        "cell_dn": "ManagedElement=gNB1,GNBDUFunction=1,NRCellDU=2",
+        "cu_cell_dn": "ManagedElement=gNB1,GNBCUCPFunction=1,NRCellCU=2",
+        "technology": "NR", "region": "urban", "synthetic_cellType": "indoor",
+        "synthetic_overlay": "none", "synthetic_standardMode": "multi",
+        "health_state": "faulty", "fault_category": "hardware",
+    }])
+    labels.to_json(tmp_path / "entity_labels.json", orient="records")
+
+    attrs = Synthetic3gppAdapter(tmp_path, tmp_path).load_attributes()
+    assert list(attrs.columns) == ["region", "indoor_outdoor", "overlay", "standard_mode"]
+    assert attrs.loc["gNB1/2", "indoor_outdoor"] == "indoor"
+    assert not {"health_state", "fault_category"} & set(attrs.columns)
