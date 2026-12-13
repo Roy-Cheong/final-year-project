@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from kpisampling.evaluate import repeated_sampling
 from kpisampling.sampling import ratio_estimate, ratio_sample_size
 
 
@@ -54,6 +55,15 @@ def test_census_has_zero_standard_error():
     est = ratio_estimate(pop.num, pop.den, population=50)
     assert est["se"] == 0
     assert est["estimate"] == pytest.approx(pop.num.sum() / pop.den.sum())
+
+
+def test_confidence_interval_covers_truth_about_95_percent():
+    pop = make_population()
+    truth = 100 * pop.num.sum() / pop.den.sum()
+    n = ratio_sample_size(pop.num, pop.den, len(pop), 95, 0.002)
+    r = repeated_sampling(pop, n, truth, margin=0.2, repeats=1000, seed=1)
+    assert 92 <= r["ci_coverage_pct"] <= 98
+    assert r["within_margin_pct"] >= 92
 
 
 def test_bad_inputs():
