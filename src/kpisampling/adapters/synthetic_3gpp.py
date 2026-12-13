@@ -53,6 +53,12 @@ def cell_key(dn: str) -> str:
     return f"{node_of(dn)}/{local_id(dn)}"
 
 
+def is_cell_dn(value) -> bool:
+    """True if value is a DN whose last element is a cell (e.g. ...,EUtranCellFDD=3)."""
+    rdns = _rdns(value) if isinstance(value, str) else []
+    return bool(rdns) and bool(_CELL_CLASS_RE.search(rdns[-1][0]))
+
+
 def technology_of(text: str) -> str:
     return "NR" if "NRCell" in str(text) or str(text).startswith("NR") else "LTE"
 
@@ -107,14 +113,13 @@ class Synthetic3gppAdapter(DataAdapter):
         out = rel[["mo_instance"]].drop_duplicates().copy()
         out["source_cell"] = out.mo_instance.map(parent_of)
         out["source_key"] = out.source_cell.map(cell_key)
-        # The target is the parameter whose values look like a cell DN.
-        refs = rel[rel.value.astype(str).str.contains("Cell", na=False) & rel.value.astype(str).str.contains("=", na=False)]
-        if not refs.empty:
-            param = refs.parameter.value_counts().index[0]
-            target = refs[refs.parameter == param].set_index("mo_instance").value
-            out["target_cell"] = out.mo_instance.map(target)
-        else:
-            out["target_cell"] = None
+        # The target is whichever value is a cell DN. The parameter name differs
+        # by technology (adjacentCell for LTE, adjacentNRCellRef for NR), and other
+        # references such as nRFreqRelationRef point at objects that are not cells.
+        refs = rel[rel.value.map(is_cell_dn)]
+        target = refs.groupby("mo_instance").value.first()
+        out["target_cell"] = out.mo_instance.map(target)
+        out["target_key"] = out.target_cell.map(lambda dn: cell_key(dn) if isinstance(dn, str) else None)
         return out.drop(columns="mo_instance").reset_index(drop=True)
 
     # ---- PM -----------------------------------------------------------------

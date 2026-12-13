@@ -49,3 +49,24 @@ def test_repeated_sampling_full_sample_is_exact():
     r = repeated_sampling(units, n=3, truth=90.0, margin=1.0, repeats=5)
     assert r["mean_abs_error"] < 1e-9
     assert r["within_margin_pct"] == 100.0
+
+
+def test_relation_targets_for_lte_and_nr(tmp_path):
+    """Each relation's target is the parameter whose value is a cell DN, whatever it is called."""
+    from kpisampling.adapters.synthetic_3gpp import Synthetic3gppAdapter
+
+    lte = "ManagedElement=eNB1,ENBFunction=1,EUtranCellFDD=1"
+    nr = "ManagedElement=gNB1,GNBCUCPFunction=1,NRCellCU=1"
+    cm = pd.DataFrame([
+        # LTE: target stored in adjacentCell
+        ("EUtranRelation", lte + ",EUtranRelation=1", "adjacentCell", "ManagedElement=eNB2,ENBFunction=1,EUtranCellFDD=3"),
+        ("EUtranRelation", lte + ",EUtranRelation=1", "isHOAllowed", "true"),
+        # NR: a frequency-relation reference (not a cell) appears as often as the cell reference
+        ("NRCellRelation", nr + ",NRCellRelation=1", "nRFreqRelationRef", nr + ",NRFreqRelation=1"),
+        ("NRCellRelation", nr + ",NRCellRelation=1", "adjacentNRCellRef", "ManagedElement=gNB2,GNBCUCPFunction=1,NRCellCU=2"),
+    ], columns=["mo_class", "mo_instance", "parameter", "value"])
+    cm.to_json(tmp_path / "cm.json", orient="records")
+
+    rel = Synthetic3gppAdapter(tmp_path, tmp_path).load_relations().set_index("source_key")
+    assert rel.loc["eNB1/1", "target_key"] == "eNB2/3"
+    assert rel.loc["gNB1/1", "target_key"] == "gNB2/2"
