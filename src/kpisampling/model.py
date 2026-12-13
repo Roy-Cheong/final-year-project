@@ -15,6 +15,10 @@ RELATIONS = ["source_cell", "target_cell"]
 CM = ["mo_class", "mo_instance", "parameter", "value"]
 PM = ["cell_id", "counter", "rop_start", "value"]
 
+# Optional descriptive attributes per cell (ADR 0005). Outcome labels such as
+# health state or fault category are deliberately not part of the model.
+ATTRIBUTES = ["region", "indoor_outdoor", "overlay", "standard_mode"]
+
 
 def validate(df: pd.DataFrame, required: list[str], table: str) -> pd.DataFrame:
     """Raise a clear error if a table is missing required columns."""

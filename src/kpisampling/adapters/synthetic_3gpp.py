@@ -134,6 +134,22 @@ class Synthetic3gppAdapter(DataAdapter):
         pm["cell_key"] = pm.cell_id.map(cell_key)
         return model.validate(pm[model.PM + ["cell_key"]], model.PM, "PM")
 
+    # ---- Descriptive attributes (allowed as categories, ADR 0005) ------------
+    _ATTRIBUTE_SOURCE = {
+        "region": "region",
+        "indoor_outdoor": "synthetic_cellType",
+        "overlay": "synthetic_overlay",
+        "standard_mode": "synthetic_standardMode",
+    }
+
+    def load_attributes(self) -> pd.DataFrame:
+        """Descriptive attributes from entity_labels.json, standing in for CM or site data."""
+        lab = self.load_labels()
+        dn = lab.cell_dn.where(~((lab.technology == "NR") & lab.cu_cell_dn.notna()), lab.cu_cell_dn)
+        out = pd.DataFrame({name: lab[src].astype(str).values for name, src in self._ATTRIBUTE_SOURCE.items()
+                            if src in lab}, index=pd.Index(dn.map(cell_key), name="cell_key"))
+        return out[[c for c in model.ATTRIBUTES if c in out]]
+
     # ---- Ground truth (validation only) -------------------------------------
     def load_labels(self) -> pd.DataFrame:
         return pd.read_json(self.path / "entity_labels.json", dtype=False)

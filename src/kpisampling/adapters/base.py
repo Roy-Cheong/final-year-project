@@ -32,3 +32,12 @@ class DataAdapter(ABC):
     @abstractmethod
     def load_pm(self, counters: list[str]) -> pd.DataFrame:
         """PM rows for the given counters: cell_id, counter, rop_start, value."""
+
+    def load_attributes(self) -> pd.DataFrame:
+        """Descriptive cell attributes an operator knows (region, indoor/outdoor, ...).
+
+        One row per cell, indexed by cell_key, with any of the columns in
+        model.ATTRIBUTES. Never health or fault labels (ADR 0005). Sources
+        without such data return an empty table.
+        """
+        return pd.DataFrame(columns=["cell_key"]).set_index("cell_key")
