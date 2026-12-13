@@ -30,4 +30,4 @@ The project brief from the industry partner, restated as requirements. Every spe
 | R3 | `populations.py` |
 | R4 | `sampling.py` (Cochran, ratio estimator), ADR 0004 |
 | R5 | `kpi.py`, `config/kpis.yaml` |
-| R6 | Spec 003 and Experiment 003 (the main result). Experiments 001 and 002 explore beyond the brief. |
+| R6 | Spec 003 and [Experiment 003](experiments/003-confidence-grid.md) (the main result). Experiments 001 and 002 explore beyond the brief. |
