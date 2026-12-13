@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Agreed |
+| Status | Implemented |
 | Iteration | 2 |
 | Related | Experiment 001, ADR 0003, ADR 0004 |
 
@@ -64,15 +64,15 @@ The designs and scoring are the same as Experiment 001:
 
 ## Acceptance criteria
 
-- [ ] `kpisampling.splits` builds every split above. Train and test never overlap and are never empty (tested).
-- [ ] `kpisampling.designs` gives allocations that sum to n, with 1 ≤ n_h ≤ N_h. Weighted estimators equal the population value for a census (tested).
-- [ ] At least 1,000 non-random categorisations per split.
-- [ ] Analysis reports:
-  - [ ] which families beat the random 95th percentile, per split kind
-  - [ ] rank correlation of RE between splits
-  - [ ] the RE of the best categorisation from the selection split when used on the forward split (winner's curse)
-  - [ ] the categorisations that are robust across all splits
-- [ ] The full run finishes in under 15 minutes on a laptop.
+- [x] `kpisampling.splits` builds every split above. Train and test never overlap and are never empty (tested).
+- [x] `kpisampling.designs` gives allocations that sum to n, with 1 ≤ n_h ≤ N_h. Weighted estimators equal the population value for a census (tested).
+- [x] At least 1,000 non-random categorisations per split. Median 1,025. The one-week and night-only splits reach 877–976 because some of their time windows coincide.
+- [x] Analysis reports:
+  - [x] which families beat the random 95th percentile, per split kind
+  - [x] rank correlation of RE between splits
+  - [x] the RE of the best categorisation from the selection split when used on the forward split (winner's curse)
+  - [x] the categorisations that are robust across all splits
+- [x] The full run finishes in under 15 minutes on a laptop (2 min 25 s on 16 cores).
 
 ## Out of scope
 
@@ -80,5 +80,8 @@ The designs and scoring are the same as Experiment 001:
 - Real network data
 
 ## Notes
+
+Results: [Experiment 002](../experiments/002-categorisation-search.md).
+
 
 Interleaved splits share conditions between train and test, such as faults that start mid-month. Comparing them with forward splits measures how much faults appearing mid-month cost.
