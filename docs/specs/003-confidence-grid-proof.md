@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Agreed |
+| Status | Implemented |
 | Iteration | 3 |
 | Related | R1–R6 in [requirements](../requirements.md), ADR 0004, ADR 0005 |
 
@@ -66,15 +66,19 @@ For each population, unit, KPI, confidence level, interval and method:
 
 ## Acceptance criteria
 
-- [ ] `categorise_cells` and `categorise_nodes` produce every category in the table, with tests on made-up data.
-- [ ] `Synthetic3gppAdapter.load_attributes()` returns only descriptive attributes, never health or fault (tested).
-- [ ] The grid covers every population × unit × KPI × 3 levels × 4 intervals × 2 methods.
-- [ ] Every row has N, n, data used, within-margin rate, its Wilson interval and a verdict. Censuses are flagged.
-- [ ] Analysis gives:
-  - [ ] a headline prove/disprove table
-  - [ ] the data saved where proved without a census
-  - [ ] Cochran against ratio sample sizes
-  - [ ] stratified against simple random sampling for the network KPI
+- [x] `categorise_cells` and `categorise_nodes` produce every category in the table, with tests on made-up data.
+- [x] `Synthetic3gppAdapter.load_attributes()` returns only descriptive attributes, never health or fault (tested).
+- [x] The grid covers every population × unit × KPI × 3 levels × 4 intervals × 2 methods.
+- [x] Every row has N, n, data used, within-margin rate, its Wilson interval and a verdict. Censuses are flagged.
+- [x] Analysis gives:
+  - [x] a headline prove/disprove table
+  - [x] the data saved where proved without a census
+  - [x] Cochran against ratio sample sizes
+  - [x] stratified against simple random sampling for the network KPI
+
+## Results
+
+[Experiment 003](../experiments/003-confidence-grid.md).
 
 ## Out of scope
 
