@@ -54,7 +54,8 @@ def load_periods(root: Path) -> pd.DataFrame:
 def cell_values(periods: pd.DataFrame, cells) -> pd.DataFrame:
     """Per-cell sums of ratio components and means of mean KPIs over the given periods."""
     agg = {f"{k}_{s}": "sum" for k in RATIO for s in "nd"} | {k: "mean" for k in MEAN}
-    return periods.groupby("cell").agg(agg).reindex(cells)
+    out = periods.groupby("cell").agg(agg)
+    return out if cells is None else out.reindex(cells)
 
 
 def kpi_per_cell(values: pd.DataFrame, kpi: str) -> np.ndarray:
