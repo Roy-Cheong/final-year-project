@@ -13,7 +13,7 @@ from kpisampling.categorise import categorise
 from kpisampling.evaluate import repeated_sampling
 from kpisampling.kpi import ratio, ratio_table
 from kpisampling.populations import build_populations, population_sizes
-from kpisampling.sampling import sample_size
+from kpisampling.sampling import ratio_sample_size, sample_size
 
 
 def title(text: str) -> None:
@@ -29,6 +29,7 @@ def main() -> None:
     ap.add_argument("--confidence", type=float, default=95)
     ap.add_argument("--margin", type=float, default=0.03)
     ap.add_argument("--repeats", type=int, default=200)
+    ap.add_argument("--pilot", type=int, default=500, help="pilot sample size for the ratio method")
     args = ap.parse_args()
     pd.set_option("display.width", 120)
 
@@ -72,20 +73,34 @@ def main() -> None:
         n = sample_size(size, args.confidence, args.margin)
         print(f"  {name:22s} N = {size:>7,}  ->  n = {n:>6,}  ({100 * n / size:.0f}% of N)")
     print("\n  -> With 60 cells, sampling cells saves almost nothing.")
+    print("     (Cochran's formula here: KPI treated as a simple proportion, p = 0.5.)")
 
     # 5. Sampling cell x 15-minute periods instead ---------------------------
     title("5. Sampling cell x 15-minute periods instead of cells")
     units = ratio_table(pm, args.num, args.den, by=["cell_key", "rop_start"])
     units = units[units.den > 0].reset_index(drop=True)
-    n = sample_size(len(units), args.confidence, args.margin)
-    result = repeated_sampling(units, n, truth, margin=100 * args.margin, repeats=args.repeats)
-    print(f"  Population of cell-periods: {result['units']:,}")
-    print(f"  Sample size:                {result['n']:,}  ({result['data_used_pct']:.1f}% of the data)")
-    print(f"  Full-network KPI:           {result['truth']:.2f}%")
-    print(f"  Mean sampled KPI:           {result['mean_estimate']:.2f}%  ({args.repeats} repeats)")
-    print(f"  Mean / max error:           {result['mean_abs_error']:.2f} / {result['max_abs_error']:.2f} percentage points")
-    label = f"Within ±{100 * args.margin:g} points:"
-    print(f"  {label:28s}{result['within_margin_pct']:.1f}% of samples")
+    N = len(units)
+    print(f"  Population of cell-periods: {N:,}")
+    print(f"  Full-network KPI:           {truth:.2f}%")
+
+    # Two ways to choose n:
+    #   Cochran: treats the KPI as a simple proportion with p = 0.5 (ignores the data)
+    #   Ratio:   uses the spread of a small pilot sample (Lohr 2021, section 4.1)
+    n_cochran = sample_size(N, args.confidence, args.margin)
+    pilot = units.sample(n=min(N, args.pilot), random_state=0)
+    n_ratio = ratio_sample_size(pilot.num, pilot.den, N, args.confidence, args.margin)
+    print(f"  Pilot sample:               {len(pilot):,} cell-periods\n")
+
+    label = f"Within ±{100 * args.margin:g} pts"
+    print(f"  {'method':10s}{'n':>8s}{'data used':>11s}{'mean err':>10s}{'max err':>9s}"
+          f"{label:>17s}{'CI coverage':>13s}")
+    for method, n in (("Cochran", n_cochran), ("Ratio", n_ratio)):
+        r = repeated_sampling(units, n, truth, margin=100 * args.margin,
+                              repeats=args.repeats, confidence=args.confidence)
+        print(f"  {method:10s}{n:>8,}{r['data_used_pct']:>10.1f}%{r['mean_abs_error']:>10.3f}"
+              f"{r['max_abs_error']:>9.3f}{r['within_margin_pct']:>16.1f}%{r['ci_coverage_pct']:>12.1f}%")
+    print(f"\n  CI coverage should be close to {args.confidence:g}% if the ratio method is right.")
+    print("  Errors are in percentage points.")
 
 
 if __name__ == "__main__":
