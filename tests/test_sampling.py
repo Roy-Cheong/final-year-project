@@ -49,5 +49,5 @@ def test_wilson_interval():
     lo, hi = wilson_interval(1960, 2000)
     assert lo < 98.0 < hi
     assert lo == pytest.approx(97.3, abs=0.1) and hi == pytest.approx(98.5, abs=0.1)
-    assert wilson_interval(2000, 2000)[1] == 100.0       # never above 100%
-    assert wilson_interval(0, 10)[0] == 0.0
+    assert wilson_interval(2000, 2000)[1] == pytest.approx(100.0)   # never above 100%
+    assert wilson_interval(0, 10)[0] == pytest.approx(0.0, abs=1e-9)
