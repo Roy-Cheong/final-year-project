@@ -97,6 +97,8 @@ tests/                  unit tests
 
 ## Development workflow
 
+The full process (iterations, specs, decision records) is in [`docs/process.md`](docs/process.md). Architecture decisions are in [`docs/decisions/`](docs/decisions/).
+
 - `main` holds stable, demo-ready versions only.
 - `dev` is the integration branch.
 - Each piece of work is done on a `feature/<name>` branch and merged into `dev` through a pull request.
