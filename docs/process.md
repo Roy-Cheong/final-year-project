@@ -6,12 +6,12 @@ The project follows an **iterative lifecycle** with two-week iterations. Each it
 
 Each iteration goes through the same steps:
 
-1. **Plan:** pick the specs for the iteration and add them to `docs/iterations.md`.
+1. **Plan:** pick the specs for the iteration.
 2. **Specify:** write or update the spec in `docs/specs/` before writing code (see below).
 3. **Implement:** small commits on a `feature/<name>` branch.
 4. **Test:** unit tests with made-up data in `tests/`. Experiments use the synthetic dataset.
 5. **Review:** open a pull request into `dev`, check it against the spec's acceptance criteria, then merge.
-6. **Reflect:** record results and anything that changed the plan in `docs/iterations.md`.
+6. **Reflect:** record results in `docs/experiments/`, and any change of direction as an ADR in `docs/decisions/`.
 
 A waterfall lifecycle was not used. The behaviour of real network data is not known in advance, so requirements are expected to change once the results come in.
 
