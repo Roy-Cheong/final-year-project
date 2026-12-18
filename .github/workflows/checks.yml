@@ -1,0 +1,38 @@
+name: checks
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: pip install -e . pytest
+      - name: Run tests
+        run: pytest -q
+
+  no-dataset-files:
+    # Network data must never be committed (GDPR and industry partner terms).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check no dataset files are tracked
+        run: |
+          bad=$(git ls-files | grep -E '^data/' | grep -v '^data/README.md$' || true)
+          bad="$bad$(git ls-files | grep -E '\.(parquet|ndjson|ndjson\.gz|duckdb)$' || true)"
+          if [ -n "$bad" ]; then
+            echo "Dataset files are tracked:"; echo "$bad"; exit 1
+          fi
+          echo "No dataset files tracked."

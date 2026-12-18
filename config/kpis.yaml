@@ -1,0 +1,23 @@
+# KPI registry: KPI definitions are data, not code.
+# Adding a KPI should only need a new entry here.
+#
+# type decides which estimator the sampler uses:
+#   ratio      -> sum(numerator) / sum(denominator) over cells (ratio estimator)
+#   proportion -> share of cells meeting a threshold (Cochran sample size)
+#   mean       -> average of a per-cell value (variance-based sample size)
+
+kpis:
+  rrc_setup_success_rate:
+    name: RRC setup success rate
+    category: accessibility
+    type: ratio
+    numerator: RRC.ConnEstabSucc
+    denominator: RRC.ConnEstabAtt
+    scale: 100                     # report as a percentage
+    references:
+      - 3GPP TS 28.552 (NR measurements)
+      - 3GPP TS 32.425 (LTE measurements)
+    # TODO: confirm both counter names appear in the dataset's PM counter list.
+
+  # TODO: add handover success rate (mobility) once the HO counter names are checked.
+  # TODO: add cell availability (availability).
