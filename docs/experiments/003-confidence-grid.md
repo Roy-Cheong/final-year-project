@@ -53,21 +53,21 @@ Every sample landed within the interval: 100%, even at 90% confidence.
 
 ### 2. Cochran is very conservative for 3GPP KPIs
 
-p = 0.5 assumes the worst-case spread. Real success rates sit near 98% and vary little between units, so every Cochran sample landed inside the interval, even when only 90% needed to. That has a cost: it uses 4–100× more units than needed.
+p = 0.5 assumes the worst-case spread. Real success rates sit near 98% and vary little between units, so almost every Cochran sample landed inside the interval (at least 99.3% in every grid cell), even when only 90% needed to. That has a cost: it uses 4–100× more units than needed.
 
 ### 3. The ratio method needs far fewer units, but must be planned on representative data
 
 | | Cell units | Node units |
 | --- | --- | --- |
 | Median share sampled (95%, ±1 → ±5) | 42% → 8% | 40% → 20% |
-| Proved / disproved | 61% / 34% | 73% / 16% |
+| Proved / disproved | 61% / 35% | 73% / 16% |
 
 The failures have two causes:
 
 - **Planning period not representative.** For PRB utilisation and throughput, cells differ 2.2–2.6× more over the full 30 days than over the planning period (days 1–15), because faults start mid-month and load drifts. The ratio method therefore planned samples that were too small. Throughput was disproved in 87% of cases.
 - **Very small samples.** For RRC, the spread is the same in both periods, but many planned sizes are only 2–9 units, where the large-sample approximation does not hold. This is why ADR 0004 sets a minimum of 30. That minimum is too large for populations this small.
 
-By KPI, the ratio method was proved for RRC 79%, bearer 76%, handover 75%, PRB 57% and throughput 9%. Availability is trivially 100%, because every cell has the same value.
+By KPI, the ratio method was proved for RRC 80%, bearer 75%, handover 74%, PRB 56% and throughput 10%. Availability is trivially 100%, because every cell has the same value.
 
 ### 4. The brief's categories do not make the network KPI more accurate
 
@@ -78,7 +78,7 @@ Estimating the network KPI by stratifying over one categorisation's populations 
 
 This matches Experiment 001. Region, indoor / outdoor, overlay, standard mode and handover count do not relate to how cells perform in this dataset, so grouping by them neither helps nor hurts.
 
-The populations are still useful for **reporting**. Each population's own KPI, such as "urban cells" or "LTE cells", was verified with the same grid. At 95% / ±1 with the ratio method, RRC was proved for 13 of 15 cell populations, using 10–18 cells each.
+The populations are still useful for **reporting**. Each population's own KPI, such as "urban cells" or "LTE cells", was verified with the same grid. At 95% / ±1 with the ratio method, RRC was proved for 12 of 14 cell populations, using 10–17 cells each.
 
 ## Conclusions
 
@@ -92,3 +92,13 @@ The populations are still useful for **reporting**. Each population's own KPI, s
 - 60 cells and 20 nodes: cell- and node-level sampling cannot show a saving.
 - Healthy cells in the synthetic data are nearly identical, so every method looks accurate.
 - All nodes have 3 cells, so the "3 / 6 / 9 cells" category cannot be tested.
+
+## Reproducibility
+
+The first run seeded its random draws with Python's `hash()`, which gives different values for text each time Python starts, so the run could not be repeated exactly. Seeds now come from `kpisampling.sampling.stable_seed`, and two runs give identical results.
+
+The experiment was run again with fixed seeds, and the figures above are from that run:
+
+- Every sample size is the same as before.
+- No Cochran verdict changed.
+- 340 of the 6,048 verdicts (5.6%) changed, all for the ratio method. Most of these sit close to the confidence level (median gap 0.7 points). The conclusions are the same.
