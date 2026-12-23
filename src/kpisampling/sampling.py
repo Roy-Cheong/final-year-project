@@ -11,6 +11,7 @@ p = 0.5 is the most conservative choice (largest n).
 from __future__ import annotations
 
 import math
+import zlib
 from statistics import NormalDist
 
 import numpy as np
@@ -120,6 +121,15 @@ def ratio_estimate(num, den, population: int, confidence: float = 95, z_mode: st
     se = math.sqrt(max(0.0, 1 - n / population) * s2 / n) / den_mean
     half = z_value(confidence, z_mode) * se
     return {"estimate": r, "se": se, "ci_low": r - half, "ci_high": r + half}
+
+
+def stable_seed(*parts) -> int:
+    """A random seed from any labels, the same on every run and in every process.
+
+    Python's built-in hash() is randomised for text each time Python starts,
+    so it cannot be used to seed a repeatable experiment.
+    """
+    return zlib.crc32("|".join(map(str, parts)).encode("utf-8"))
 
 
 def simple_random_sample(ids, n: int, seed: int | None = None) -> np.ndarray:
