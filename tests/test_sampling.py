@@ -1,6 +1,6 @@
 import pytest
 
-from kpisampling.sampling import sample_size, simple_random_sample
+from kpisampling.sampling import sample_size, simple_random_sample, stable_seed
 
 # Reference table supplied by Ericsson (population, confidence %, margin, sample size)
 ERICSSON_TABLE = [
@@ -40,6 +40,12 @@ def test_random_sample_unique_and_reproducible():
     b = simple_random_sample(ids, 10, seed=1)
     assert len(set(a)) == 10
     assert list(a) == list(b)
+
+
+def test_stable_seed_never_changes():
+    # fixed values: hash() would give a different number in every new Python process
+    assert stable_seed("cell", "region", "urban") == 3258306935
+    assert stable_seed("cell", "region", "urban") != stable_seed("cell", "region", "rural")
 
 
 def test_wilson_interval():

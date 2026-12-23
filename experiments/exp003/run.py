@@ -28,7 +28,7 @@ from kpisampling import designs as D  # noqa: E402
 from kpisampling.adapters.synthetic_3gpp import Synthetic3gppAdapter  # noqa: E402
 from kpisampling.categorise import CELL_CATEGORIES, NODE_CATEGORIES, categorise_cells, categorise_nodes  # noqa: E402
 from kpisampling.evaluate import wilson_interval  # noqa: E402
-from kpisampling.sampling import ratio_sample_size, sample_size  # noqa: E402
+from kpisampling.sampling import ratio_sample_size, sample_size, stable_seed  # noqa: E402
 import loading as L  # noqa: E402  (cell x period KPI components, shared with Experiment 002)
 
 LEVELS = [90, 95, 99]
@@ -112,7 +112,7 @@ def run_population(args) -> list[dict]:
     Pp = plan if category == "network" else plan[plan[category] == value]
     N = len(P)
     repeats = _G["repeats_period"] if unit == "period" else _G["repeats"]
-    rng = np.random.default_rng(abs(hash((unit, category, value))) % 2**32)
+    rng = np.random.default_rng(stable_seed(unit, category, value))
     cache: dict[int, np.ndarray] = {}   # n -> sampled positions, shared by every KPI
     rows = []
     for kpi in KPIS:
@@ -147,7 +147,7 @@ def run_stratified(args) -> list[dict]:
     full, _ = _G["units"][unit]
     N = len(full)
     repeats = _G["repeats_period"] if unit == "period" else _G["repeats"]
-    rng = np.random.default_rng(abs(hash((unit, category, "strat"))) % 2**32)
+    rng = np.random.default_rng(stable_seed(unit, category, "strat"))
     labs = full[category].to_numpy()
     groups = [np.flatnonzero(labs == g) for g in np.unique(labs)]
     rows = []
