@@ -1,0 +1,446 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<meta charset="utf-8">
+<script src="data.js"></script>
+<script src="standalone.js"></script>
+<style>
+.k-page { max-width: 1120px; margin: 0 auto; color: var(--color-fg); font-size: 16px; line-height: 1.55; }
+.k-page * { box-sizing: border-box; min-width: 0; }
+.k-page h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; font-weight: 600; letter-spacing: -0.015em; margin: 0 0 16px; max-width: 22ch; text-wrap: balance; }
+.k-page h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.2; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+.k-page h3 { font-size: 17px; line-height: 1.3; font-weight: 600; margin: 0 0 6px; }
+.k-page p { margin: 0 0 12px; max-width: 68ch; }
+.k-page b { font-weight: 600; }
+.k-sub, .k-note { color: var(--color-fg-muted); }
+.k-note { font-size: 14px; }
+.k-page section { padding-top: 56px; }
+.k-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; align-items: center; }
+.k-card { position: relative; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 20px; }
+.k-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+.k-wide { grid-column: 1 / -1; }
+.k-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 16px; font-size: 14px; }
+.k-controls label { display: flex; align-items: center; gap: 8px; }
+.k-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.k-big { display: block; font-size: clamp(26px, 3.6vw, 38px); line-height: 1.1; font-weight: 600; }
+.k-fields svg { display: block; width: 100%; margin: 10px 0 8px; }
+.k-steps { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.k-steps li { border-top: 3px solid var(--color-ok); padding-top: 12px; font-size: 14px; }
+.k-steps li.k-part { border-top-color: var(--color-warn); }
+.k-state { display: block; margin-top: 6px; font-weight: 600; }
+.k-row { display: grid; grid-template-columns: minmax(0, 13fr) minmax(0, 20fr) 56px; gap: 12px; align-items: center; min-height: 32px; font-size: 14px; }
+.k-row.k-pair { grid-template-columns: minmax(0, 11fr) minmax(0, 18fr) 68px 68px; }
+.k-row > .k-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.k-head { color: var(--color-fg-muted); font-size: 13px; align-items: end; }
+.k-track { position: relative; min-height: 32px; align-self: stretch; }
+.k-track i { position: absolute; display: block; }
+.k-grid { top: 0; bottom: 0; width: 1px; background: var(--cds-chart-grid); }
+.k-ref { top: 0; bottom: 0; border-left: 1.5px dashed var(--color-fg-muted); }
+.k-stem { top: calc(50% - 1px); height: 2px; }
+.k-dot { width: 12px; height: 12px; top: calc(50% - 6px); margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-panel); }
+.k-dot.k-sq { border-radius: 2px; }
+.k-tick { position: absolute; transform: translateX(-50%); font-size: 13px; color: var(--color-fg-muted); white-space: nowrap; }
+.k-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.k-key.k-sq { border-radius: 2px; }
+.k-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; margin: 4px 0 12px; }
+.k-stack { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 14px; }
+.k-stack h4 { grid-column: 1 / -1; font-size: 14px; font-weight: 600; margin: 10px 0 0; }
+.k-bar { display: flex; gap: 2px; height: 24px; }
+.k-bar span { border-radius: 4px; font-size: 13px; line-height: 24px; padding-left: 6px; white-space: nowrap; }
+.k-ok { background: var(--color-ok); color: var(--color-bg); }
+.k-warn { background: var(--color-warn); color: var(--color-bg); }
+.k-bad { background: var(--color-bad); color: var(--color-bg); }
+.k-none { background: color-mix(in srgb, var(--color-fg) 16%, var(--color-bg)); color: var(--color-fg); }
+.k-tip { position: absolute; z-index: 5; pointer-events: none; max-width: 240px; padding: 6px 10px; font-size: 13px; line-height: 1.4; border-radius: 6px; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); color: var(--color-fg); }
+.k-chart { position: relative; }
+.k-chart svg { display: block; width: 100%; overflow: visible; }
+.k-chart svg text { font-size: 13px; fill: var(--color-fg-muted); font-family: inherit; }
+.k-chart svg text.k-strong { fill: var(--color-fg); font-weight: 600; }
+.k-gaps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 28px; }
+.k-gaps ul, .k-list { list-style: none; margin: 0; padding: 0; }
+.k-gaps li { padding: 12px 0; border-top: 1px solid var(--color-border-line); font-size: 15px; }
+.k-gaps li b:first-child { display: block; }
+.k-list li { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 4px 24px; padding: 14px 0; border-top: 1px solid var(--color-border-line); }
+.k-list li p { margin: 0; }
+.k-list .k-state { margin: 0; font-size: 14px; }
+.k-ask { margin: 0; padding-left: 22px; }
+.k-ask li { padding: 6px 0 6px 6px; }
+.k-dates { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 20px; }
+.k-dates dt { font-weight: 600; }
+.k-dates dd { margin: 0; }
+.k-page details { margin-top: 48px; border-top: 1px solid var(--color-border-line); padding-top: 14px; font-size: 14px; }
+.k-page summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+.k-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 12px; }
+.k-tables > div { overflow-x: auto; }
+.k-tables table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.k-tables th, .k-tables td { text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .k-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .k-two, .k-gaps { grid-template-columns: minmax(0, 1fr); }
+  .k-gaps { gap: 20px; }
+  .k-steps { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+}
+@media (max-width: 560px) {
+  .k-page section { padding-top: 40px; }
+  .k-card { padding: 14px; }
+  .k-fields { gap: 14px; }
+  .k-row, .k-row.k-pair { grid-template-columns: minmax(0, 1fr) 48px; gap: 0 10px; margin-bottom: 6px; }
+  .k-row.k-pair { grid-template-columns: minmax(0, 1fr) 68px 68px; }
+  .k-row .k-track { grid-column: 1 / -1; grid-row: 2; }
+  .k-list li { grid-template-columns: minmax(0, 1fr); }
+  .k-dates { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .k-dates dd { margin-bottom: 12px; }
+}
+</style>
+
+<div class="k-page">
+<header class="k-hero" id="summary">
+  <div>
+    <h1 id="title">A small sample over time can stand in for the whole network</h1>
+    <p>This final-year project with Ericsson asks whether KPIs from a sample of a mobile network match KPIs from all of it, within a chosen confidence level and margin.</p>
+    <p>At 95% confidence and ±3 points, it takes <b data-draw="cell" data-source="sizes" data-field="share_pct" data-where="key=period-95-3">—</b>% of the 15-minute periods. Picking whole cells instead takes <b data-draw="cell" data-source="sizes" data-field="sampled" data-where="key=cell-95-3">—</b> of <b data-draw="cell" data-source="sizes" data-field="population" data-where="key=cell-95-3">—</b>, so it saves almost nothing on a network this small.</p>
+    <p class="k-note">Status at 24 December 2026. All results so far use synthetic data.</p>
+  </div>
+  <div class="k-card" id="sample-size" data-embeddable>
+    <h3 id="sample-size-title">How much of the network has to be read</h3>
+    <div class="k-controls">
+      <label for="level">Confidence <select class="dash-select" id="level"><option value="90">90%</option><option value="95" selected>95%</option><option value="99">99%</option></select></label>
+      <label for="interval">Margin <select class="dash-select" id="interval"><option value="1">±1 point</option><option value="2">±2 points</option><option value="3" selected>±3 points</option><option value="5">±5 points</option></select></label>
+    </div>
+    <div class="k-fields">
+      <div>
+        <span class="k-big"><span data-draw="size" data-unit="cell" data-source="sizes" data-field="sampled" data-where="key=cell-95-3">—</span></span>
+        of <span data-draw="size" data-unit="cell" data-source="sizes" data-field="population" data-where="key=cell-95-3">—</span> cells
+        <div class="k-chart" data-draw="waffle" data-unit="cell" data-source="sizes"></div>
+        <span class="k-note">Each square is one cell.</span>
+      </div>
+      <div>
+        <span class="k-big"><span data-draw="size" data-unit="period" data-source="sizes" data-field="sampled" data-where="key=period-95-3">—</span></span>
+        of <span data-draw="size" data-unit="period" data-source="sizes" data-field="population" data-where="key=period-95-3">—</span> cell-periods
+        <div class="k-chart" data-draw="waffle" data-unit="period" data-source="sizes"></div>
+        <span class="k-note">Each square is a thousandth of all periods.</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="project">
+  <h2 id="project-title">What the project does</h2>
+  <p>It works like an opinion poll. Cells are grouped by how they are configured, some are sampled, and the KPI from the sample is checked against the KPI from everything. A cell-period is one cell over one 15-minute reporting period.</p>
+  <p>The dataset is a synthetic 4G and 5G network: <b data-draw="fact" data-source="facts" data-field="value" data-where="key=nodes">—</b> nodes, <b data-draw="fact" data-source="facts" data-field="value" data-where="key=cells">—</b> cells and <b data-draw="fact" data-source="facts" data-field="value" data-where="key=days">—</b> days of counters.</p>
+  <ol class="k-steps">
+    <li><h3>Categorise</h3>Group cells and nodes by technology, region, indoor or outdoor, overlay and handovers.<span class="k-state">Working</span></li>
+    <li><h3>Build populations</h3>Turn each category into a population to sample from.<span class="k-state">Working</span></li>
+    <li><h3>Sample</h3>Work out the sample size from a confidence level and margin, then draw it.<span class="k-state">Working</span></li>
+    <li class="k-part"><h3>Calculate KPIs</h3>Apply 3GPP formulas to the performance counters.<span class="k-state">Partly built: one KPI in the registry</span></li>
+    <li><h3>Compare</h3>Repeat the sampling many times and count how often it lands within the margin.<span class="k-state">Working</span></li>
+  </ol>
+</section>
+
+<section id="tested">
+  <h2 id="tested-title">What has been tested</h2>
+  <p class="k-sub">Three experiments are finished and written up in the repository.</p>
+  <div class="k-two">
+    <div class="k-card" id="experiment-1" data-embeddable>
+      <h3 id="experiment-1-title">Experiment 1: reading every cell now and then beats picking cells</h3>
+      <p class="k-note">Accuracy gain over a random choice of cells, using the same share of data. RRC setup success, scale in powers of ten.</p>
+      <div class="k-chart" data-draw="designs" data-source="designs"></div>
+    </div>
+    <div class="k-card" id="experiment-2" data-embeddable>
+      <h3 id="experiment-2-title">Experiment 2: correcting with past data is weaker on a real forecast</h3>
+      <p class="k-note">The same gain, by how days were split into past and test. Mixing dates makes the history correction look far better than it is.</p>
+      <div class="k-chart" data-draw="splits" data-source="splits"></div>
+    </div>
+    <div class="k-card k-wide" id="experiment-3" data-embeddable>
+      <h3 id="experiment-3-title">Experiment 3: the opinion-poll formula never failed, the cheaper one often did</h3>
+      <p class="k-note">Share of <span data-draw="fact" data-source="facts" data-field="value" data-where="key=tests">—</span> tests across populations, KPIs, confidence levels and margins. A test passes when enough repeated samples land within the margin.</p>
+      <div class="k-legend"><span><i class="k-key k-sq k-ok"></i>Passed</span><span><i class="k-key k-sq k-warn"></i>Too close to call</span><span><i class="k-key k-sq k-bad"></i>Failed</span><span><i class="k-key k-sq k-none"></i>Needed every unit, so nothing was sampled</span></div>
+      <div class="k-chart" data-draw="verdicts" data-source="verdicts"></div>
+    </div>
+  </div>
+</section>
+
+<section id="lacking">
+  <h2 id="lacking-title">What is lacking</h2>
+  <p class="k-sub">The method holds up on this dataset. These gaps limit what can be claimed from it.</p>
+  <div class="k-gaps">
+    <div>
+      <h3 id="gaps-data">Data</h3>
+      <ul>
+        <li><b>Too few cells</b>The opinion-poll formula needs nearly all of them. A network of 10,000 cells would need <span data-draw="fact" data-source="facts" data-field="value" data-where="key=cochran_10000">—</span> at 95% and ±3 points.</li>
+        <li><b>No real network data yet</b>Healthy cells in the synthetic data are close to copies of each other, which flatters every method.</li>
+        <li><b>Fewer separate KPIs than it looks</b>RRC, bearer and handover success move together (correlation of <span data-draw="fact" data-source="facts" data-field="value" data-where="key=success_correlation">—</span> or higher), so they act as one KPI.</li>
+        <li><b>Categories that can't be tested</b>Every node has three cells. Region, indoor or outdoor, and overlay come from the generator, not from configuration data.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 id="gaps-method">Method</h3>
+      <ul>
+        <li><b>Passing was close to guaranteed</b>With 57 cells, ±3 points is about <span data-draw="fact" data-source="facts" data-field="value" data-where="key=margin_in_std_errors">—</span> standard errors wide. The useful question is how small a sample can get before it fails.</li>
+        <li><b>The cheaper formula trusts old data</b>It plans the sample from days 1 to 15, and the network then changes. For throughput it failed <span data-draw="fact" data-source="facts" data-field="value" data-where="key=throughput_failed_pct">—</span>% of tests.</li>
+        <li><b>Time of day is ignored</b>About <span data-draw="fact" data-source="facts" data-field="value" data-where="key=prb_within_pct">—</span>% of the spread in PRB utilisation is within a cell over time, but categories only group cells.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 id="gaps-build">Build</h3>
+      <ul>
+        <li><b>One KPI in the registry</b>The others are calculated inside the experiment code, so adding a KPI is not yet just a configuration change.</li>
+        <li><b>One data adapter</b>The design lets another dataset plug in, but no second dataset has been tried.</li>
+        <li><b>The best designs are not in the demo</b>Sampling with history or groups runs in the experiments only. The demo uses simple random sampling.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="k-card" id="coverage" style="margin-top:28px" data-embeddable>
+    <h3 id="coverage-title">Small cell samples are too sure of themselves</h3>
+    <p class="k-note">How often a “95%” interval contains the true KPI. It should be 95. Of the 60 cells, <span data-draw="fact" data-source="facts" data-field="value" data-where="key=faulty">—</span> are faulty, and <span data-draw="fact" data-source="facts" data-field="value" data-where="key=miss_faulty_pct">—</span>% of 12-cell samples miss them all. Early check, not yet an experiment.</p>
+    <div class="k-chart" data-draw="coverage" data-source="coverage"></div>
+  </div>
+</section>
+
+<section id="next">
+  <h2 id="next-title">What to improve next</h2>
+  <div class="k-two">
+    <div class="k-card" id="two-stage" data-embeddable>
+      <h3 id="two-stage-title">More periods can’t make up for too few cells</h3>
+      <p class="k-note">Predicted 95% margin for RRC setup success, in points. Early check of the formula in Spec 004.</p>
+      <div class="k-chart" data-draw="twostage" data-source="twostage"></div>
+    </div>
+    <div>
+      <p>Two-stage sampling picks some cells, then some periods in each. It covers both designs tested so far and everything between them.</p>
+      <p>Ten cells read in full (<span data-draw="fact" data-source="facts" data-field="value" data-where="key=ten_cells_data">—</span> cell-periods) give ±<b data-draw="fact" data-source="facts" data-field="value" data-where="key=ten_cells_margin">—</b> points. All 60 cells read four times each (<span data-draw="fact" data-source="facts" data-field="value" data-where="key=all_cells_data">—</span> cell-periods) give ±<b data-draw="fact" data-source="facts" data-field="value" data-where="key=all_cells_margin">—</b>.</p>
+      <p>Which mix is cheapest depends on what reading a cell costs compared with reading a period. That is the first question for Ericsson.</p>
+    </div>
+  </div>
+  <ol class="k-list" style="margin-top:28px">
+    <li><p><b>Build two-stage sampling (Experiment 004).</b> Find the cheapest mix of cells and periods for a given margin, and report where it stops working.</p><span class="k-state">Spec drafted</span></li>
+    <li><p><b>Plan from a small pilot of current data.</b> For throughput at ±1%, samples landed within the margin <span data-draw="fact" data-source="facts" data-field="value" data-where="key=new_pilot_hit_pct">—</span>% of the time, up from <span data-draw="fact" data-source="facts" data-field="value" data-where="key=old_pilot_hit_pct">—</span>%. The sample grew from <span data-draw="fact" data-source="facts" data-field="value" data-where="key=old_pilot_n">—</span> to about <span data-draw="fact" data-source="facts" data-field="value" data-where="key=new_pilot_n">—</span> periods.</p><span class="k-state">Early check done</span></li>
+    <li><p><b>Group by time of day as well as by cell.</b> For PRB utilisation, grouping by hour needs about <span data-draw="fact" data-source="facts" data-field="value" data-where="key=hour_gain">—</span> times fewer periods for the same accuracy.</p><span class="k-state">Early check done</span></li>
+    <li><p><b>Move every KPI into the registry and put the best design in the demo.</b> Needed for an end-to-end Demo 2.</p><span class="k-state">Not started</span></li>
+    <li><p><b>Try a second dataset.</b> This tests the plug-in design and shows whether the results hold on a larger or real network.</p><span class="k-state">Waiting on data</span></li>
+  </ol>
+</section>
+
+<section id="call">
+  <h2 id="call-title">For the call</h2>
+  <div class="k-two">
+    <div>
+      <h3 id="questions">Questions for Ericsson</h3>
+      <ol class="k-ask">
+        <li>What should sampling save: cells that report, data volume or processing time?</li>
+        <li>Can we get a network with hundreds or thousands of cells?</li>
+        <li>Can nodes have different numbers of cells, such as 3, 6 and 9?</li>
+        <li>Will new data be real or synthetic, and what may be stored and published? The repository is public.</li>
+        <li>Can region, indoor or outdoor, and overlay come with the configuration or site data?</li>
+        <li>Which KPIs and margins matter most in practice?</li>
+      </ol>
+    </div>
+    <div>
+      <h3 id="dates">Dates to plan around</h3>
+      <dl class="k-dates">
+        <dt>Week of 1 February 2027</dt><dd>Technical presentation and Demo 2, running end to end</dd>
+        <dt>Before 5 April 2027</dt><dd>Research paper</dd>
+        <dt>Week of 5 April 2027</dt><dd>Final demo</dd>
+      </dl>
+      <p class="k-note" style="margin-top:20px">Experiment 004 can run on the current data with a range of costs, so it does not have to wait for the answers. A second dataset would need to arrive in time for the paper.</p>
+    </div>
+  </div>
+</section>
+
+<details id="numbers">
+  <summary>Numbers behind the charts</summary>
+  <div class="k-tables">
+    <div data-draw="table" data-source="designs"></div>
+    <div data-draw="table" data-source="splits"></div>
+    <div data-draw="table" data-source="coverage"></div>
+    <div data-draw="table" data-source="verdicts"></div>
+    <div data-draw="table" data-source="sizes"></div>
+    <div data-draw="table" data-source="twostage"></div>
+  </div>
+</details>
+</div>
+
+<script>
+const SVG = 'http://www.w3.org/2000/svg';
+const pick = { level: '95', interval: '3' };
+const full = new Intl.NumberFormat('en-IE', { maximumFractionDigits: 2 });
+const [BLUE, ORANGE] = dash.colors;
+const NAMES = {
+  design: 'Design', gain: 'Gain', split: 'Split', history: 'History correction', periods: 'Periods', kpi: 'KPI',
+  cells_12: '12 cells', cells_30: '30 cells', key: 'Test', tests: 'Tests', proved: 'Passed %', borderline: 'Close %',
+  disproved: 'Failed %', census: 'Every unit %', population: 'Population', sampled: 'Sampled', share_pct: 'Share %',
+  cells: 'Cells', margin: 'Margin ±',
+};
+
+function node(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'style' ? (el.style.cssText = v) : el.setAttribute(k, v);
+  el.append(...kids);
+  return el;
+}
+function shape(tag, attrs, text) {
+  const el = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'style' ? (el.style.cssText = v) : el.setAttribute(k, v);
+  if (text !== undefined) el.textContent = text;
+  return el;
+}
+// Rows of a dataset, or null after showing why there are none.
+function rowsFor(el, id) {
+  const got = dash.data(id);
+  if (got.status === 'ok') return got.data;
+  el.replaceChildren(got.status === 'error' ? 'These numbers did not load.' : '—');
+  return null;
+}
+const cellOf = (el) => {
+  const got = dash.data(el.dataset.source);
+  const [col, val] = el.dataset.where.split('=');
+  const row = got.status === 'ok' && got.data.find((r) => String(r[col]) === val);
+  return row ? full.format(row[el.dataset.field]) : '—';
+};
+// One tooltip per chart, for any mark with data-tip.
+function tips(host) {
+  const tip = node('div', { class: 'k-tip', hidden: '' });
+  host.append(tip);
+  const show = (e) => {
+    const mark = e.target.closest('[data-tip]');
+    tip.hidden = !mark;
+    if (!mark) return;
+    tip.textContent = mark.dataset.tip;
+    const box = host.getBoundingClientRect();
+    const x = e.clientX - box.left, y = e.clientY - box.top;
+    tip.style.left = Math.max(0, Math.min(x + 12, box.width - tip.offsetWidth)) + 'px';
+    tip.style.top = (y > tip.offsetHeight + 14 ? y - tip.offsetHeight - 12 : y + 18) + 'px';
+  };
+  host.onpointermove = show;
+  host.onpointerdown = show;
+  host.onpointerleave = () => { tip.hidden = true; };
+}
+
+dash.draw('fact', (el) => { el.textContent = cellOf(el); });
+dash.draw('cell', (el) => { el.textContent = cellOf(el); });
+dash.draw('size', (el) => {
+  el.dataset.where = 'key=' + el.dataset.unit + '-' + pick.level + '-' + pick.interval;
+  el.textContent = cellOf(el);
+});
+dash.draw('waffle', (el) => {
+  const rows = rowsFor(el, 'sizes');
+  const row = rows && rows.find((r) => r.key === el.dataset.unit + '-' + pick.level + '-' + pick.interval);
+  if (!row) return;
+  const cells = el.dataset.unit === 'cell';
+  const cols = cells ? 10 : 40, count = cells ? row.population : 1000;
+  const on = cells ? row.sampled : Math.max(1, Math.round((1000 * row.sampled) / row.population));
+  const lines = count / cols, w = 300, step = w / cols, h = w * 0.62, tall = h / lines, gap = cells ? 3 : 1.5;
+  const svg = shape('svg', { viewBox: '0 0 ' + w + ' ' + h, role: 'img', 'data-tip': full.format(row.sampled) + ' sampled, ' + full.format(row.population - row.sampled) + ' not needed',
+    'aria-label': full.format(row.sampled) + ' of ' + full.format(row.population) + (cells ? ' cells' : ' cell-periods') + ' sampled' });
+  svg.append(shape('rect', { width: w, height: h, fill: 'transparent' }));
+  for (let i = 0; i < count; i++) {
+    svg.append(shape('rect', { x: (i % cols) * step, y: Math.floor(i / cols) * tall, width: step - gap, height: tall - gap, rx: cells ? 3 : 1,
+      style: 'fill:' + (i < on ? BLUE : 'color-mix(in srgb, var(--color-fg) 14%, var(--color-bg))') }));
+  }
+  el.replaceChildren(svg);
+  tips(el);
+});
+
+// Rows with dots on a shared scale. series: [{field, name, color, square}]
+function dotRows(el, rows, o) {
+  const pair = o.series.length > 1 ? ' k-pair' : '';
+  const at = (v) => 100 * (o.log ? Math.log(v / o.min) / Math.log(o.max / o.min) : (v - o.min) / (o.max - o.min)) + '%';
+  const head = node('div', { class: 'k-row k-head' + pair }, node('span', {}, ''), node('span', { class: 'k-track', style: 'min-height:0' }));
+  for (const s of o.series) head.append(node('span', { class: 'k-num' }, pair ? node('i', { class: 'k-key' + (s.square ? ' k-sq' : ''), style: 'background:' + s.color }) : '', s.name));
+  const out = [head];
+  for (const r of rows) {
+    const track = node('div', { class: 'k-track' });
+    for (const t of o.ticks) track.append(node('i', { class: 'k-grid', style: 'left:' + at(t) }));
+    if (o.ref) track.append(node('i', { class: 'k-ref', style: 'left:' + at(o.ref) }));
+    const xs = o.series.map((s) => r[s.field]).concat(pair ? [] : [o.from]);
+    const lo = Math.min(...xs), hi = Math.max(...xs);
+    track.append(node('i', { class: 'k-stem', style: 'left:' + at(lo) + ';width:calc(' + at(hi) + ' - ' + at(lo) + ');background:' + (pair ? 'color-mix(in srgb, var(--color-fg) 25%, var(--color-bg))' : BLUE) }));
+    for (const s of o.series) track.append(node('i', { class: 'k-dot' + (s.square ? ' k-sq' : ''), style: 'left:' + at(r[s.field]) + ';background:' + s.color }));
+    out.push(node('div', { class: 'k-row' + pair, 'data-tip': o.tip(r) }, node('span', {}, r[o.label]), track,
+      ...o.series.map((s) => node('span', { class: 'k-num' }, full.format(r[s.field])))));
+  }
+  const axis = node('div', { class: 'k-track', style: 'min-height:20px' });
+  for (const t of o.ticks) axis.append(node('span', { class: 'k-tick', style: 'left:' + at(t) }, full.format(t)));
+  out.push(node('div', { class: 'k-row' + pair, 'aria-hidden': 'true' }, node('span', {}, ''), axis));
+  el.replaceChildren(...out);
+  tips(el);
+}
+dash.draw('designs', (el) => {
+  const rows = rowsFor(el, 'designs');
+  if (rows) dotRows(el, rows, { label: 'design', log: true, min: 0.5, max: 2000, from: 1, ticks: [1, 10, 100, 1000],
+    series: [{ field: 'gain', name: 'Gain', color: BLUE }],
+    tip: (r) => r.gain < 1 ? 'Less accurate than random cells' : r.gain === 1 ? 'The baseline' : 'About ' + full.format(r.gain) + ' times lower squared error than random cells' });
+});
+dash.draw('splits', (el) => {
+  const rows = rowsFor(el, 'splits');
+  if (rows) dotRows(el, rows, { label: 'split', log: true, min: 1, max: 5000, ticks: [1, 10, 100, 1000],
+    series: [{ field: 'history', name: 'History', color: ORANGE, square: true }, { field: 'periods', name: 'Periods', color: BLUE }],
+    tip: (r) => 'History correction ' + full.format(r.history) + ', sampling periods ' + full.format(r.periods) });
+});
+dash.draw('coverage', (el) => {
+  const rows = rowsFor(el, 'coverage');
+  if (rows) dotRows(el, rows, { label: 'kpi', min: 50, max: 100, ref: 95, ticks: [50, 60, 70, 80, 90],
+    series: [{ field: 'cells_12', name: '12 cells', color: ORANGE, square: true }, { field: 'cells_30', name: '30 cells', color: BLUE }],
+    tip: (r) => '12 cells: ' + r.cells_12 + '%. 30 cells: ' + r.cells_30 + '%. The dashed line is the promised 95%.' });
+});
+dash.draw('verdicts', (el) => {
+  const rows = rowsFor(el, 'verdicts');
+  if (!rows) return;
+  const units = { period: 'Cell-periods', cell: 'Cells', node: 'Nodes' };
+  const parts = [['proved', 'k-ok', 'passed'], ['borderline', 'k-warn', 'too close to call'], ['disproved', 'k-bad', 'failed'], ['census', 'k-none', 'needed every unit']];
+  const box = node('div', { class: 'k-stack' });
+  for (const [method, name] of [['cochran', 'Opinion-poll formula (Cochran)'], ['ratio', 'Cheaper formula (ratio method)']]) {
+    box.append(node('h4', {}, name));
+    for (const r of rows.filter((x) => x.key.startsWith(method))) {
+      const bar = node('div', { class: 'k-bar' });
+      for (const [field, cls, word] of parts) {
+        if (r[field] > 0) bar.append(node('span', { class: cls, style: 'flex:' + r[field] + ' 1 0;' + (r[field] < 12 ? 'padding:0' : ''), 'data-tip': full.format(r[field]) + '% ' + word }, r[field] < 12 ? '' : Math.round(r[field]) + '%'));
+      }
+      box.append(node('span', {}, units[r.key.split('-')[1]]), bar);
+    }
+  }
+  el.replaceChildren(box);
+  tips(el);
+});
+dash.draw('twostage', (el) => {
+  const rows = rowsFor(el, 'twostage');
+  if (!rows) return;
+  const W = el.clientWidth || 480, H = 300, L = 44, R = 68, T = 12, B = 48;
+  const x = (v) => L + (Math.log(v) / Math.log(2880)) * (W - L - R), y = (v) => T + (1 - v / 1.8) * (H - T - B);
+  const svg = shape('svg', { height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Margin against periods read per cell, for 10, 20, 30 and 60 cells. Only the 60-cell line falls to zero.' });
+  for (const t of [0, 0.5, 1, 1.5]) {
+    svg.append(shape('line', { x1: L, x2: W - R, y1: y(t), y2: y(t), style: 'stroke:var(--cds-chart-grid)' }), shape('text', { x: L - 8, y: y(t) + 4, 'text-anchor': 'end' }, t ? '±' + t : '0'));
+  }
+  for (const t of [1, 4, 16, 96, 2880]) svg.append(shape('text', { x: x(t), y: H - B + 20, 'text-anchor': 'middle' }, full.format(t)));
+  svg.append(shape('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle' }, 'Periods read per cell (96 is one day)'));
+  for (const m of [10, 20, 30, 60]) {
+    const line = rows.filter((r) => r.cells === m), last = line[line.length - 1], main = m === 60;
+    const color = main ? BLUE : 'color-mix(in srgb, var(--color-fg) 45%, var(--color-bg))';
+    svg.append(shape('polyline', { points: line.map((r) => x(r.periods) + ',' + y(r.margin)).join(' '), style: 'fill:none;stroke-width:2;stroke-linejoin:round;stroke:' + color }),
+      shape('circle', { cx: x(last.periods), cy: y(last.margin), r: 4, style: 'fill:' + color }),
+      shape('text', { x: x(last.periods) + 10, y: y(last.margin) + 4, class: main ? 'k-strong' : '' }, m + ' cells'));
+  }
+  const steps = [...new Set(rows.map((r) => r.periods))];
+  steps.forEach((p, i) => {
+    const a = i ? (x(steps[i - 1]) + x(p)) / 2 : L, b = i < steps.length - 1 ? (x(p) + x(steps[i + 1])) / 2 : W - R;
+    svg.append(shape('rect', { x: a, y: T, width: b - a, height: H - T - B, fill: 'transparent',
+      'data-tip': full.format(p) + (p === 1 ? ' period' : ' periods') + ' per cell: ' + rows.filter((r) => r.periods === p).map((r) => r.cells + ' cells ±' + r.margin.toFixed(2)).join(', ') }));
+  });
+  el.replaceChildren(svg);
+  tips(el);
+});
+dash.draw('table', (el) => {
+  const rows = rowsFor(el, el.dataset.source);
+  if (!rows || !rows.length) return;
+  const cols = Object.keys(NAMES).filter((c) => c in rows[0]);
+  const lead = ['key', 'design', 'split', 'kpi', 'cells'].find((c) => cols.includes(c));
+  cols.sort((a, b) => (b === lead) - (a === lead));
+  el.replaceChildren(node('table', {},
+    node('thead', {}, node('tr', {}, ...cols.map((c) => node('th', {}, NAMES[c])))),
+    node('tbody', {}, ...rows.map((r) => node('tr', {}, ...cols.map((c) => node('td', {}, typeof r[c] === 'number' ? full.format(r[c]) : r[c])))))));
+});
+
+for (const id of ['level', 'interval']) {
+  for (const box of document.querySelectorAll('.k-page #' + id)) {
+    box.addEventListener('change', () => { pick[id] = box.value; dash.draw('size'); dash.draw('waffle'); });
+  }
+}
+</script>

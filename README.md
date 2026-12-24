@@ -89,6 +89,7 @@ python scripts/demo.py                 # dataset -> categories -> sample sizes -
 ```
 config/                 settings template and KPI registry
 data/                   dataset location (git-ignored)
+dashboard/              status page for meetings (open index.html)
 docs/                   process, specs, decision records, experiment write-ups
 experiments/            experiment scripts (results go to outputs/, git-ignored)
 notebooks/              exploration and experiments
